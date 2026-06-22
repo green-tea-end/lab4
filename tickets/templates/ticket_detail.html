@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="content-section" style="margin: 20px 0; padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+        <h1>{{ ticket.title }}</h1>
+        <p><strong>Статус:</strong> {{ ticket.get_status_display }}</p>
+        <div class="description-text">
+            <p><strong>Описание:</strong> {{ ticket.description }}</p>
+        </div>
+        <p><strong>Автор:</strong> {{ ticket.author.username }}</p>
+
+        <div style="margin-top: 15px;">
+            {% if request.user == ticket.author or request.user.is_staff %}
+                <a href="{% url 'edit_ticket' ticket.id %}" class="btn-edit">Редактировать заявку</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="margin-top: 30px;">
+        {% if request.user.is_staff %}
+            {% endif %}
+    </div>
+
+    {% if request.user.is_staff %}
+        <div style="margin-top: 20px; padding: 15px; border: 1px solid #e74c3c;">
+            <h3>Панель модератора</h3>
+            <form method="post" action="{% url 'change_status' ticket.id %}">
+                {% csrf_token %}
+                <select name="status">
+                    <option value="new">Новая</option>
+                    <option value="in_progress">В работе</option>
+                    <option value="resolved">Решена</option>
+                </select>
+                <button type="submit">Изменить статус</button>
+            </form>
+        </div>
+    {% endif %}
+
+    {% if ticket.files.all %}
+    <h3>Прикрепленные файлы:</h3>
+    <ul>
+        {% for tf in ticket.files.all %}
+            <li><a href="{{ tf.file.url }}" target="_blank">{{ tf.file.name }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <hr> <h3>Комментарии</h3>
+    {% for comment in ticket.comments.all %}
+        <p><strong>{{ comment.author.username }}:</strong> {{ comment.text }}</p>
+    {% empty %}
+        <p>Пока нет комментариев.</p>
+    {% endfor %}
+
+    <form method="post" action="{% url 'add_comment' ticket.id %}">
+        {% csrf_token %}
+        <textarea name="text" required placeholder="Ваш комментарий"></textarea>
+        <button type="submit">Отправить</button>
+    </form>
+
+    <hr>
+
+    <style>
+        .history-box { max-height: 200px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; }
+    </style>
+
+    <h3>История изменений</h3>
+    <div class="history-box">
+        <ul>
+            {% for record in ticket.history.all %}
+                <li>{{ record.timestamp|date:"d.m.Y H:i" }} — {{ record.change_description }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <a href="{% url 'ticket_list' %}" class="back-link">Назад к списку</a>
+{% endblock %}

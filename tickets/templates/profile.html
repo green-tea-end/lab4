@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>Профиль пользователя: {{ user.username }}</h1>
+    <form method="post">
+        {% csrf_token %}
+
+        <p>
+            <label>
+                <input type="checkbox" name="notifications" {% if settings.receive_notifications %}checked{% endif %}>
+                Получать уведомления
+            </label>
+        </p>
+
+        <p>
+            <label>Тема оформления:</label>
+            <select name="theme">
+                <option value="light" {% if settings.theme == 'light' %}selected{% endif %}>Светлая</option>
+                <option value="dark" {% if settings.theme == 'dark' %}selected{% endif %}>Темная</option>
+            </select>
+        </p>
+
+        <button type="submit">Сохранить</button>
+    </form>
+{% endblock %}

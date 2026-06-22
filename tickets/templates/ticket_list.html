@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if user.is_authenticated %}
+<div style="text-align: center; margin-bottom: 20px;">
+    <a href="{% url 'create_ticket' %}" style="padding: 10px 20px; background: #27ae60; color: white; border-radius: 25px; text-decoration: none; font-weight: bold;">
+        + Создать заявку
+    </a>
+</div>
+{% endif %}
+
+<form method="get" class="search-form">
+    <select name="status" class="search-input">
+        <option value="">Все статусы</option>
+        <option value="new" {% if request.GET.status == 'new' %}selected{% endif %}>Новые</option>
+        <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>В работе</option>
+        <option value="resolved" {% if request.GET.status == 'resolved' %}selected{% endif %}>Решенные</option>
+    </select>
+    <button type="submit" class="search-btn">Фильтровать</button>
+</form>
+
+<div class="book-grid">
+    {% for ticket in tickets %}
+    <div class="book-card">
+        <h3>{{ ticket.title }}</h3>
+        <p><strong>Статус:</strong> {{ ticket.get_status_display }}</p>
+        <p><strong>Автор:</strong> {{ ticket.author.username }}</p>
+        <a href="{% url 'ticket_detail' ticket.id %}" class="detail-link">Подробнее</a>
+    </div>
+    {% empty %}
+    <p style="text-align: center;">Заявок пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}
